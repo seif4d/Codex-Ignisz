@@ -1,0 +1,866 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codex Ignis 📜 The Omni-Archive</title>
+
+    <!-- Libs: Marked, DOMPurify & FontAwesome -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@2.4.0/dist/purify.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Fira+Code&display=swap" rel="stylesheet">
+
+    <style>
+
+        /* =================================================================
+           --- 🎨 || CODEX DNA: THE UNIFIED THEME (FIRE & SHADOW) || 🎨 ---
+           ================================================================= */
+        :root {
+            /* === Dark Mode Palette (Default) === */
+            --primary-dark: #FF3B3B;     /* Fiery Red Accent */
+            --secondary-dark: #F0A500;   /* Molten Gold Accent */
+            --bg-dark: #0a0a0b;           /* Deep Abyss Black */
+            --sidebar-bg-dark: rgba(25, 25, 28, 0.6);
+            --main-bg-dark: #121214;
+            --card-bg-dark: #1A1A1C;
+            --text-main-dark: #f0f0f5;
+            --text-secondary-dark: #a0a0b0;
+            --border-dark: #333333;
+            --shadow-color-dark: rgba(255, 59, 59, 0.1);
+            --user-bg-dark: linear-gradient(135deg, #8A2BE2, #6a1aab); /* User Purple from DragonMind */
+            --user-text-dark: #ffffff;
+            --ai-bg-dark: #28282C;
+            --ai-text-dark: #dadadf;
+            --code-bg-dark: #000000;
+            --code-text-dark: #d0d0d0;
+            --code-border-dark: #3a3f4d;
+            --scrollbar-thumb-dark: #4d4d52;
+            --backdrop-blur-dark: blur(25px) saturate(160%);
+            
+            /* === Light Mode Palette (Inspired by OmniView, Re-themed) === */
+            --primary-light: #D32F2F;   /* Deeper Red */
+            --secondary-light: #FFA000; /* Richer Gold */
+            --bg-light: #f8f8fa;
+            --sidebar-bg-light: rgba(255, 255, 255, 0.7);
+            --main-bg-light: #ffffff;
+            --card-bg-light: #ffffff;
+            --text-main-light: #1A1A1A;
+            --text-secondary-light: #5A5A5A;
+            --border-light: #e0e0e0;
+            --shadow-color-light: rgba(0, 0, 0, 0.08);
+            --user-bg-light: linear-gradient(135deg, #7B1FA2, #5a0f82);
+            --user-text-light: #ffffff;
+            --ai-bg-light: #f0f1f5;
+            --ai-text-light: #48484d;
+            --code-bg-light: #F5F2F0; /* From Primer CSS */
+            --code-text-light: #24292e;
+            --code-border-light: #d1d5da;
+            --scrollbar-thumb-light: #bfc0c5;
+            --backdrop-blur-light: blur(22px) saturate(180%);
+            
+            /* --- Structure, Animation, Universal Styles --- */
+            --font-main: 'Cairo', sans-serif;
+            --font-code: 'Fira Code', monospace;
+            --radius-lg: 18px; --radius-md: 12px; --radius-sm: 8px;
+            --transition-med: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: 0.2s ease-out;
+
+            /* --- Assign Defaults (Dark Theme) --- */
+            --primary: var(--primary-dark); --secondary: var(--secondary-dark); --bg: var(--bg-dark);
+            --sidebar-bg: var(--sidebar-bg-dark); --main-bg: var(--main-bg-dark); --card-bg: var(--card-bg-dark);
+            --text-main: var(--text-main-dark); --text-secondary: var(--text-secondary-dark); --border: var(--border-dark);
+            --user-bg: var(--user-bg-dark); --user-text: var(--user-text-dark);
+            --ai-bg: var(--ai-bg-dark); --ai-text: var(--ai-text-dark);
+            --code-bg: var(--code-bg-dark); --code-text: var(--code-text-dark); --code-border: var(--code-border-dark);
+            --scrollbar-thumb: var(--scrollbar-thumb-dark); --backdrop-blur: var(--backdrop-blur-dark);
+            --shadow-color: var(--shadow-color-dark);
+        }
+
+        body.light-mode {
+            --primary: var(--primary-light); --secondary: var(--secondary-light); --bg: var(--bg-light);
+            --sidebar-bg: var(--sidebar-bg-light); --main-bg: var(--main-bg-light); --card-bg: var(--card-bg-light);
+            --text-main: var(--text-main-light); --text-secondary: var(--text-secondary-light); --border: var(--border-light);
+            --user-bg: var(--user-bg-light); --user-text: var(--user-text-light);
+            --ai-bg: var(--ai-bg-light); --ai-text: var(--ai-text-light);
+            --code-bg: var(--code-bg-light); --code-text: var(--code-text-light); --code-border: var(--code-border-light);
+            --scrollbar-thumb: var(--scrollbar-thumb-light); --backdrop-blur: var(--backdrop-blur-light);
+            --shadow-color: var(--shadow-color-light);
+        }
+
+        /* Base & Scrollbar (OmniView Style) */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: var(--font-main); background-color: var(--bg); color: var(--text-main); overflow: hidden; transition: background-color var(--transition-med), color var(--transition-med); }
+        ::-webkit-scrollbar { width: 12px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        /* ========================================================
+           --- 🐉 || DRAGON'S LAIR: THE 3-COLUMN LAYOUT || 🐉 ---
+           ======================================================== */
+        .omni-archive-app {
+            display: grid; height: 100vh;
+            grid-template-columns: 320px 1fr 320px;
+            grid-template-rows: auto 1fr;
+            grid-template-areas: "header header header" "sidebar-left main-workspace sidebar-right";
+            transition: grid-template-columns var(--transition-med);
+        }
+
+        .app-header {
+            grid-area: header; background-color: var(--card-bg); border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: stretch; height: 55px; padding: 0 20px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.3); z-index: 100;
+        }
+        .header-controls { display: flex; align-items: center; gap: 15px; }
+        .control-btn { background: none; border: none; color: var(--text-secondary); font-size: 1.2rem; cursor: pointer; transition: all var(--transition-fast); padding: 5px; border-radius: 5px; }
+        .control-btn:hover { color: var(--primary); text-shadow: 0 0 8px var(--primary); transform: scale(1.1); }
+        #darkModeToggle:hover { color: var(--secondary); text-shadow: 0 0 8px var(--secondary); }
+        
+        #breadcrumbs {
+            flex-grow: 1; color: var(--text-secondary); font-size: 1em; display: flex; align-items: center;
+            gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: bold;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        #breadcrumbs .breadcrumb-main { color: var(--text-main); font-size: 1.1em; }
+        #breadcrumbs .breadcrumb-main i { color: var(--primary); margin-left: 5px; }
+        #breadcrumbs .breadcrumb-category { font-weight: normal; font-size: 0.9em; opacity: 0.8;}
+
+        /* Sidebars (Glassmorphism Style) */
+        .sidebar {
+            padding: 20px 0; overflow-y: auto; background-color: var(--sidebar-bg);
+            -webkit-backdrop-filter: var(--backdrop-blur); backdrop-filter: var(--backdrop-blur);
+            border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+            transition: all var(--transition-med);
+        }
+        #sidebar-left { grid-area: sidebar-left; }
+        #sidebar-right { grid-area: sidebar-right; }
+        .sidebar-section { padding: 0 20px 20px; }
+        .sidebar h3 { font-size: 1.2em; padding-bottom: 12px; margin-bottom: 15px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; color: var(--secondary); font-weight: 900; }
+
+        /* Left Sidebar: Inputs, Search & File Tree */
+        .input-container { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+        .file-input-label {
+            display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 18px; border-radius: var(--radius-md); font-weight: bold; cursor: pointer;
+            transition: all var(--transition-fast); color: white; box-shadow: 0 2px 5px var(--shadow-color);
+        }
+        .file-input-label.json { background: linear-gradient(60deg, var(--primary), #b82d2d); }
+        .file-input-label.folder { background: linear-gradient(60deg, var(--secondary), #b17a00); color: #111; }
+        .file-input-label:hover { transform: translateY(-3px); box-shadow: 0 5px 15px var(--shadow-color); filter: brightness(1.15); }
+        #fileInput, #folderInput { display: none; }
+        
+        #search-container { position: relative; margin-bottom: 15px; }
+        #searchInput { width: 100%; background: var(--card-bg); color: var(--text-main); border: 2px solid var(--border); border-radius: var(--radius-md); padding: 12px 45px 12px 20px; font-family: var(--font-main); font-size: 1em; outline: none; transition: all var(--transition-med); }
+        #searchInput:focus { border-color: var(--secondary); box-shadow: 0 0 0 4px rgba(240, 165, 0, 0.2); }
+        #search-icon { position: absolute; top: 50%; right: 15px; transform: translateY(-50%); color: var(--text-secondary); pointer-events: none; font-size: 1.2em; }
+        
+        .search-options {
+            display: flex; align-items: center; gap: 12px;
+            margin: -5px 0 15px 0; /* Position below search bar */
+        }
+        .search-options .toggle-label-text {
+            font-weight: 600; font-size: 0.9em; color: var(--text-secondary); cursor: pointer;
+            user-select: none; transition: color var(--transition-fast);
+        }
+        .search-options .toggle-label-text:hover { color: var(--text-main); }
+        .toggle-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--ai-bg); border: 1px solid var(--border);
+            transition: .4s; border-radius: 12px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 16px; width: 16px;
+            left: 3px; bottom: 3px; background-color: var(--text-secondary);
+            transition: .4s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--primary); border-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(20px); background-color: white; }
+
+        /* Sort Controls Styling */
+        .sort-controls {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+        }
+        .select-input {
+            flex-grow: 1; background: var(--card-bg); color: var(--text-main);
+            border: 2px solid var(--border); border-radius: var(--radius-md); padding: 10px 15px;
+            font-family: var(--font-main); font-size: 0.9em; font-weight: 600; outline: none;
+            transition: all var(--transition-med); cursor: pointer; -webkit-appearance: none; -moz-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23a0a0b0'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: left 15px center; background-size: 1.2em;
+            padding-left: 40px;
+        }
+        body.light-mode .select-input {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%235A5A5A'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+        }
+        .select-input:focus {
+            border-color: var(--secondary); box-shadow: 0 0 0 4px rgba(240, 165, 0, 0.2);
+        }
+        #sort-direction-btn {
+            font-size: 1.4rem; flex-shrink: 0; padding: 8px; border: 2px solid var(--border);
+            background: var(--card-bg); line-height: 1;
+        }
+        #sort-direction-btn:hover {
+            color: var(--primary); border-color: var(--primary); transform: scale(1.05);
+        }
+
+        /* Conversation List (OmniView Style) */
+        #conversation-list-container { padding: 0 10px; }
+        .category-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 15px; margin: 8px 0 4px; cursor: pointer; border-radius: var(--radius-md); background: rgba(128,128,128,0.08); transition: var(--transition-fast); font-weight: bold; }
+        .category-header:hover { background: var(--secondary); color: #111; }
+        .category-title { display: flex; align-items: center; gap: 10px; }
+        .category-count { font-size: 0.8em; opacity: 0.7; }
+        .category-toggle-icon { transition: transform var(--transition-med); }
+        .category-header.collapsed .category-toggle-icon { transform: rotate(-90deg); }
+
+        .conversation-group { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; overflow: hidden; transition: max-height 0.4s ease-out; }
+        .conversation-group.collapsed { max-height: 0 !important; }
+        .conversation-group li {
+            padding: 10px 15px; margin: 0 5px; cursor: pointer; border-radius: var(--radius-sm); transition: all var(--transition-fast);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; position: relative; color: var(--text-secondary);
+        }
+        .conversation-group li::before { content: ''; position: absolute; top: 0; right: 0; height: 100%; width: 4px; background-color: var(--secondary); transform: scaleY(0); transition: transform 0.3s ease; transform-origin: bottom; border-radius: 0 4px 4px 0; }
+        .conversation-group li:hover { background-color: rgba(128,128,128,0.08); color: var(--text-main); transform: translateX(-2px); }
+        .conversation-group li:hover::before { transform: scaleY(1); transform-origin: top; }
+        .conversation-group li.active { background: linear-gradient(95deg, var(--primary) 0%, #a52929 100%); color: white; font-weight: bold; border-color: transparent; }
+        .conversation-group li.active:hover { filter: brightness(1.1); }
+        .conversation-group li.hidden { display: none; }
+
+        /* Right Sidebar: Conversation Analysis */
+        .info-card { background-color: var(--card-bg); border-radius: var(--radius-md); padding: 15px; margin-bottom: 20px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.2); }
+        .info-card p { display: flex; justify-content: space-between; font-size: 0.95em; color: var(--text-secondary); margin-bottom: 8px; }
+        .info-card span { font-weight: bold; color: var(--text-main); }
+        #top-words-list { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        #top-words-list li { background-color: var(--ai-bg); color: var(--text-secondary); padding: 4px 10px; border-radius: var(--radius-sm); font-size: 0.85em; font-family: var(--font-code); }
+        #downloadButton { width: 100%; font-weight: bold; color: white; padding: 12px; border-radius: var(--radius-md); background: #008f82; transition: var(--transition-fast); border:none; cursor:pointer;}
+        #downloadButton:hover { filter: brightness(1.2); box-shadow: 0 3px 10px rgba(0,213,195,0.2); transform: translateY(-2px); }
+
+        /* ========================================================
+           --- 📜 || CODEX WORKSPACE: THE MAIN DISPLAY || 📜 ---
+           ======================================================== */
+        #main-workspace {
+            grid-area: main-workspace; display: flex; flex-direction: column; overflow: hidden; background: var(--main-bg);
+            border-right: 1px solid var(--border); border-left: 1px solid var(--border);
+        }
+        #chat-header {
+            padding: 18px 35px; border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 50;
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; background-color: var(--card-bg);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2); gap: 15px;
+        }
+
+        #chat-header-title-group {
+            display: flex; align-items: center; gap: 15px;
+            flex-grow: 1; min-width: 0; /* Critical for text-overflow */
+        }
+
+        #chat-header-title-group h2 {
+            margin: 0; font-size: 1.8rem; font-weight: 900;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        
+        #editTitleBtn {
+             font-size: 1.1rem; padding: 8px; flex-shrink: 0;
+        }
+
+        .title-edit-input {
+            width: 95%; font-family: var(--font-main); font-size: 1.8rem; font-weight: 900;
+            line-height: 1.2; background: transparent; border: none; border-bottom: 2px solid var(--primary);
+            color: var(--text-main); outline: none; padding: 0; margin: 0;
+        }
+
+        .header-tags-container {
+            display: flex; gap: 8px; flex-wrap: wrap; cursor: pointer; align-items: center;
+        }
+        .header-tag-badge {
+            font-size: 0.9em; font-weight: 600; padding: 5px 12px; border-radius: var(--radius-md);
+            background-color: var(--ai-bg); color: var(--text-secondary);
+            display: flex; align-items: center; gap: 6px;
+            transition: all var(--transition-fast);
+        }
+        .header-tags-container:hover .header-tag-badge {
+            filter: brightness(1.1);
+        }
+        .header-tag-badge.project { background-color: rgba(255, 59, 59, 0.2); color: var(--primary); }
+        .header-tag-badge.category { background-color: rgba(240, 165, 0, 0.15); color: var(--secondary); }
+        .add-tag-btn {
+            background: none; border: 2px dashed var(--border); color: var(--text-secondary);
+            opacity: 0.7;
+        }
+        .header-tags-container:hover .add-tag-btn {
+            opacity: 1; border-color: var(--secondary); color: var(--secondary);
+        }
+
+        #message-container { flex-grow: 1; overflow-y: auto; padding: 35px 40px; display: flex; flex-direction: column; gap: 28px; }
+        
+        /* Message Bubbles & Animation (OmniView Polish) */
+        .message { padding: 16px 24px; border-radius: var(--radius-lg); max-width: 85%; word-wrap: break-word; font-size: 1.05rem; opacity: 0; animation: messageReveal 0.6s var(--transition-med) forwards; box-shadow: 0 3px 6px rgba(0,0,0,0.2); transition: all var(--transition-fast); }
+        @keyframes messageReveal { from { opacity: 0; transform: translateY(20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .user-message { background: var(--user-bg); color: var(--user-text); align-self: flex-end; border-bottom-left-radius: var(--radius-sm); }
+        .ai-message { background: var(--ai-bg); color: var(--ai-text); align-self: flex-start; border-bottom-right-radius: var(--radius-sm); }
+
+        /* Initial Welcome View */
+        #initial-view { text-align: center; color: var(--text-secondary); margin: auto; padding: 20px; }
+        #initial-view i { font-size: 5rem; display: block; margin-bottom: 20px; color: var(--primary); animation: pulseDragon 3s infinite ease-in-out; }
+        @keyframes pulseDragon { 0%, 100% { transform: scale(1); text-shadow: none; } 50% { transform: scale(1.1); text-shadow: 0 0 15px var(--primary); } }
+        #initial-view h2 { font-size: 2.2em; font-weight: 900; margin-bottom: 10px; color: var(--text-main); }
+        
+        /* --- Superior Markdown Styling (from OmniView, Re-themed) --- */
+        .message-content { margin-top: 5px; line-height: 1.8; }
+        .message-content > *:first-child { margin-top: 0; } .message-content > *:last-child { margin-bottom: 0; }
+        .message-content p { margin-bottom: 1em; }
+        .message-content h1, .message-content h2, .message-content h3 { margin: 1.8em 0 1.1em; padding-bottom: 0.4em; border-bottom: 2px solid var(--border); font-weight: 900; }
+        .message-content h1 { font-size: 1.9em; color: var(--primary); } .message-content h2 { font-size: 1.6em; } .message-content h3 { font-size: 1.4em; }
+        .message-content ul, .message-content ol { margin-bottom: 1.1em; padding-right: 35px; }
+        .message-content li { margin-bottom: 0.7em; } .message-content li::marker { color: var(--secondary); font-weight: bold; }
+        .message-content blockquote { border-right: 6px solid var(--secondary); background-color: rgba(240, 165, 0, 0.05); padding: 16px 28px 16px 12px; margin: 1.6em 0; border-radius: 0 var(--radius-md) var(--radius-md) 0; border-left: none; }
+        .message-content pre { position: relative; background-color: var(--code-bg); color: var(--code-text); border: 1px solid var(--code-border); border-radius: var(--radius-md); padding: 20px 22px; margin: 1.6em 0; overflow-x: auto; font-family: var(--font-code); direction: ltr; text-align: left; box-shadow: inset 0 2px 8px rgba(0,0,0,0.4); }
+        .message-content code:not(pre code) { font-family: var(--font-code); font-size: 0.9em; background-color: var(--code-bg); padding: 0.35em 0.8em; border-radius: var(--radius-sm); border: 1px solid var(--code-border); color: var(--secondary); }
+        .message-content pre code { background: none; padding: 0; border: none; font-size: inherit; }
+        .code-copy-button { position: absolute; top: 12px; left: 12px; background: rgba(128,128,128,0.2); color: var(--text-secondary); border: 1px solid var(--code-border); padding: 5px 10px; border-radius: var(--radius-sm); cursor: pointer; opacity: 0; transition: var(--transition-fast); }
+        .message-content pre:hover .code-copy-button { opacity: 1; }
+        .code-copy-button.copied { background: #008f82; color: white; border-color: transparent;}
+        .message-content table { border-collapse: separate; border-spacing: 0; margin: 2em 0; width: 100%; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+        .message-content th, .message-content td { padding: 15px 20px; text-align: right; border-bottom: 1px solid var(--border); }
+        .message-content td { border-right: 1px solid var(--border); } .message-content td:first-child { border-right: none; }
+        .message-content th { background-color: var(--ai-bg); font-weight: 800; color: var(--text-secondary); font-size: 0.9em; }
+        .message-content a { color: var(--primary); text-decoration: none; font-weight: 700; border-bottom: 2px dotted currentColor; transition: color var(--transition-fast), border-color 0.2s ease; padding-bottom: 2px; }
+        .message-content a:hover { color: var(--secondary); border-bottom-style: solid; }
+
+        /* Multi-select Modal (OmniView Style) */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; visibility: hidden; transition: var(--transition-med); }
+        .modal-overlay.visible { opacity: 1; visibility: visible; }
+        .modal-content { background: var(--card-bg); border: 1px solid var(--border); padding: 30px; border-radius: var(--radius-lg); box-shadow: 0 10px 50px rgba(0,0,0,0.5); width: 90%; max-width: 500px; transform: scale(0.95) translateY(-20px); transition: transform var(--transition-med); }
+        .modal-overlay.visible .modal-content { transform: scale(1) translateY(0); }
+        .modal-content h3 { color: var(--secondary); margin-top: 0; margin-bottom: 20px; font-size: 1.6em; }
+        .modal-category-input { width: 100%; padding: 12px; margin-bottom: 15px; border: 2px solid var(--border); border-radius: var(--radius-md); background: var(--main-bg); color: var(--text-main); font-family: var(--font-main); outline: none; transition: var(--transition-fast); }
+        .modal-category-input:focus { border-color: var(--secondary); }
+        .modal-category-list { max-height: 250px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-md); margin-bottom: 20px; }
+        .modal-category-list div { padding: 10px 15px; cursor: pointer; border-bottom: 1px solid var(--border); transition: var(--transition-fast); font-weight: 600; }
+        .modal-category-list div:last-child { border-bottom: none; }
+        .modal-category-list div:hover { background: var(--ai-bg); }
+        .modal-category-list div.selected { background: var(--secondary); color: #111; font-weight: bold; }
+        .modal-actions { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+        .modal-btn { padding: 10px 20px; border-radius: var(--radius-md); font-weight: bold; border: none; cursor: pointer; transition: var(--transition-fast); }
+        .modal-btn.confirm { background: var(--primary); color: white; }
+        .modal-btn.confirm:hover { filter: brightness(1.2); }
+        .modal-btn.cancel { background: var(--ai-bg); color: var(--text-secondary); }
+
+        /* Notification Toast (OmniView Style) */
+        #notification-toast { position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%); background: var(--card-bg); color: var(--text-main); padding: 15px 25px; border-radius: var(--radius-lg); box-shadow: 0 5px 20px rgba(0,0,0,0.4); z-index: 2000; transition: all 0.5s ease-in-out; display: flex; align-items: center; gap: 10px; font-weight: 600; border: 1px solid var(--border); }
+        #notification-toast.show { bottom: 30px; opacity: 1; transform: translateX(-50%) translateY(0); }
+        #notification-toast span:first-child { font-size: 1.2em; }
+
+        /* --- 📱 || Responsive Design || 📱 --- */
+        @media (max-width: 1200px) { .omni-archive-app { grid-template-columns: 280px 1fr 280px; } }
+        @media (max-width: 992px) {
+            .omni-archive-app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; grid-template-areas: "header" "main-workspace"; }
+            .sidebar { position: fixed; top: 0; height: 100%; width: 320px; max-width: 90%; z-index: 100; transform: translateX(100%); transition: transform var(--transition-med); box-shadow: -10px 0 30px rgba(0,0,0,0.3); border-left: 1px solid var(--border); }
+            #sidebar-left { right: 0; }
+            #sidebar-right { right: 0; }
+            .sidebar.visible { transform: translateX(0); }
+            body.sidebar-open::after { content: ''; position: fixed; inset: 0; background: rgba(0,0,0,0.5); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); z-index: 99; opacity: 1; transition: opacity var(--transition-med); }
+            .message { max-width: 95%; }
+            #chat-header-title-group h2 { font-size: 1.6em; } /* Responsive title size */
+            .title-edit-input { font-size: 1.6em; }
+            #breadcrumbs { display: none; }
+        }
+    </style>
+</head>
+<body class="dark-mode">
+
+    <div class="omni-archive-app">
+        <!-- 🏔️ HEADER -->
+        <header class="app-header">
+            <div class="header-controls">
+                <button class="control-btn" id="toggle-left-sidebar" title="فتح الأرشيف"><i class="fa-solid fa-folder-tree"></i></button>
+            </div>
+            <div id="breadcrumbs">
+                 <!-- Populated by JS -->
+            </div>
+            <div class="header-controls">
+                <button class="control-btn" id="toggle-right-sidebar" title="فتح لوحة التحليل"><i class="fa-solid fa-chart-simple"></i></button>
+                <button class="control-btn" id="darkModeToggle" title="الوضع الفاتح"><i class="fas fa-sun"></i></button>
+            </div>
+        </header>
+
+        <!-- 🗂️ SIDEBAR LEFT -->
+        <aside class="sidebar" id="sidebar-left">
+            <div class="sidebar-section">
+                <h3><i class="fa-solid fa-upload"></i> استدعاء الذكريات</h3>
+                 <div class="input-container">
+                     <label for="fileInput" class="file-input-label json">
+                         <i class="fa-solid fa-file-code"></i>&nbsp; ملف (ChatGPT / DeepSeek)
+                     </label>
+                     <input type="file" id="fileInput" accept=".json">
+                     
+                     <label for="folderInput" class="file-input-label folder">
+                         <i class="fa-solid fa-folder"></i>&nbsp; مجلد (AI Studio)
+                     </label>
+                     <input type="file" id="folderInput" webkitdirectory directory multiple>
+                 </div>
+                 <div id="search-container">
+                    <input type="search" id="searchInput" placeholder="ابحث في العناوين أو المحتوى...">
+                    <i id="search-icon" class="fa-solid fa-magnifying-glass"></i>
+                </div>
+                <div class="search-options">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="searchContentToggle">
+                        <span class="slider"></span>
+                    </label>
+                    <label for="searchContentToggle" class="toggle-label-text">📜 بحث في المحتوى</label>
+                </div>
+                <!-- Sort Controls -->
+                <div class="sort-controls">
+                    <select id="sort-by-select" class="select-input">
+                        <option value="alphabetical">أبجدي</option>
+                        <option value="date">الأحدث</option>
+                        <option value="size">الأضخم</option>
+                    </select>
+                    <button id="sort-direction-btn" class="control-btn" title="تغيير اتجاه الترتيب">
+                        <i class="fa-solid fa-arrow-down-a-z"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ♻️ MODIFIED: View Control Section -->
+            <div class="sidebar-section" style="padding-top: 0; padding-bottom: 10px;">
+                <h3 style="padding-bottom: 0; margin-bottom: 10px; border-bottom: none;"><i class="fa-solid fa-eye"></i> أسلوب العرض</h3>
+                <select id="view-mode-select" class="select-input">
+                    <option value="category">عرض حسب التصنيفات 📁</option>
+                    <option value="project">عرض حسب المشاريع 🏗️</option>
+                </select>
+            </div>
+
+            <div id="conversation-list-container">
+                 <!-- Categories & conversations will be spawned here -->
+            </div>
+        </aside>
+
+        <!-- 🧩 MAIN WORKSPACE -->
+        <main id="main-workspace">
+             <!-- ♻️ MODIFIED: Chat Header with Multi-Tag Display -->
+            <div id="chat-header" style="display: none;">
+                <div id="chat-header-title-group">
+                    <h2 id="conversation-title-display"></h2>
+                    <button id="editTitleBtn" class="control-btn" title="تعديل العنوان ✏️"><i class="fa-solid fa-pen"></i></button>
+                </div>
+                <div id="currentCategoryDisplay" class="header-tags-container" title="إدارة التصنيفات"></div>
+                <div id="currentProjectDisplay" class="header-tags-container" title="إدارة المشاريع"></div>
+            </div>
+
+            <div id="message-container">
+                 <div id="initial-view">
+                    <i class="fa-solid fa-dragon"></i>
+                    <h2>مرحباً بك في مخطوطة النار</h2>
+                    <p>أطلق العنان لذاكرة الأرشيف باستدعاء ملفاتك الأسطورية.</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- 🚀 SIDEBAR RIGHT -->
+        <aside class="sidebar" id="sidebar-right">
+            <div class="sidebar-section">
+                <h3><i class="fa-solid fa-magnifying-glass-chart"></i> لوحة التحليل</h3>
+                <div class="info-card" id="conversation-meta">
+                    <p>عدد الرسائل: <span id="message-count">0</span></p>
+                    <p>عدد الكلمات: <span id="word-count">0</span></p>
+                </div>
+                
+                <h3><i class="fa-solid fa-fire"></i> الكلمات الأكثر اشتعالاً</h3>
+                <div class="info-card">
+                     <ul id="top-words-list"></ul>
+                </div>
+
+                <h3><i class="fa-solid fa-save"></i> ختم الذاكرة</h3>
+                <button id="downloadButton"><i class="fa-solid fa-download"></i>&nbsp; حفظ التغييرات</button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Modals and Toasts -->
+    <div id="categoryEditModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>إدارة التصنيفات (Tags) 📁</h3>
+            <p style="font-size: 0.9em; color: var(--text-secondary); margin-top: -15px; margin-bottom: 20px;">
+                اختر التصنيفات أو أنشئ جديدًا لربطه بهذه المحادثة.
+            </p>
+            <input type="text" id="modalCategoryInput" class="modal-category-input" placeholder="اكتب اسم تصنيف جديد...">
+            <div class="modal-category-list" id="modalCategoryList"></div>
+            <div class="modal-actions">
+                 <button class="modal-btn cancel" id="unassignAllCategoriesBtn"><i class="fa-solid fa-times"></i> إزالة كل التصنيفات</button>
+                <div>
+                    <button class="modal-btn cancel" id="cancelCategoryEdit">إلغاء</button>
+                    <button class="modal-btn confirm" id="saveCategoryEdit">حفظ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="projectEditModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>إدارة المشاريع 🏗️</h3>
+            <p style="font-size: 0.9em; color: var(--text-secondary); margin-top: -15px; margin-bottom: 20px;">
+                عيّن المحادثة لعدة مشاريع، أو أنشئ مشروعًا جديدًا.
+            </p>
+            <input type="text" id="modalProjectInput" class="modal-category-input" placeholder="اكتب اسم مشروع جديد...">
+            <div class="modal-category-list" id="modalProjectList"></div>
+            <div class="modal-actions">
+                <button class="modal-btn cancel" id="unassignAllProjectsBtn"><i class="fa-solid fa-times"></i> إزالة كل المشاريع</button>
+                <div>
+                    <button class="modal-btn cancel" id="cancelProjectEdit">إلغاء</button>
+                    <button class="modal-btn confirm" id="saveProjectEdit">حفظ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification-toast">
+        <span class="toast-icon"></span> <span id="toast-message"></span>
+    </div>
+ 
+    <script>
+    // =================================================================
+    // --- 🧠 || THE ARCHIVIST'S MIND: FINAL STABLE VERSION || 🧠 ---
+    // =================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+
+        const dom = {
+            body: document.body, fileInput: document.getElementById('fileInput'), folderInput: document.getElementById('folderInput'),
+            conversationListContainer: document.getElementById('conversation-list-container'), messageContainer: document.getElementById('message-container'),
+            conversationTitleDisplay: document.getElementById('conversation-title-display'), initialView: document.getElementById('initial-view'),
+            breadcrumbs: document.getElementById('breadcrumbs'), wordCountDisplay: document.getElementById('word-count'), messageCountDisplay: document.getElementById('message-count'),
+            topWordsList: document.getElementById('top-words-list'), darkModeToggle: document.getElementById('darkModeToggle'),
+            toggleLeftSidebar: document.getElementById('toggle-left-sidebar'), toggleRightSidebar: document.getElementById('toggle-right-sidebar'),
+            sidebarLeft: document.getElementById('sidebar-left'), sidebarRight: document.getElementById('sidebar-right'),
+            searchInput: document.getElementById('searchInput'),
+            searchContentToggle: document.getElementById('searchContentToggle'),
+            downloadButton: document.getElementById('downloadButton'),
+            sortBySelect: document.getElementById('sort-by-select'),
+            sortDirectionBtn: document.getElementById('sort-direction-btn'),
+            titleGroup: document.getElementById('chat-header-title-group'),
+            editTitleBtn: document.getElementById('editTitleBtn'),
+            chatHeader: document.getElementById('chat-header'),
+            viewModeSelect: document.getElementById('view-mode-select'),
+            
+            // Category Elements
+            currentCategoryDisplay: document.getElementById('currentCategoryDisplay'),
+            categoryEditModal: document.getElementById('categoryEditModal'), modalCategoryInput: document.getElementById('modalCategoryInput'),
+            modalCategoryList: document.getElementById('modalCategoryList'), cancelCategoryEditBtn: document.getElementById('cancelCategoryEdit'),
+            saveCategoryEditBtn: document.getElementById('saveCategoryEdit'), unassignAllCategoriesBtn: document.getElementById('unassignAllCategoriesBtn'),
+            
+            // Project Elements
+            currentProjectDisplay: document.getElementById('currentProjectDisplay'),
+            projectEditModal: document.getElementById('projectEditModal'), modalProjectInput: document.getElementById('modalProjectInput'),
+            modalProjectList: document.getElementById('modalProjectList'), cancelProjectEditBtn: document.getElementById('cancelProjectEdit'),
+            saveProjectEditBtn: document.getElementById('saveProjectEdit'), unassignAllProjectsBtn: document.getElementById('unassignAllProjectsBtn'),
+            
+            // Notification
+            notificationToast: document.getElementById('notification-toast'), toastMessage: document.getElementById('toast-message'), toastIcon: document.querySelector('#notification-toast .toast-icon'),
+        };
+
+        let allConversations = [];
+        let categories = {}; // { id: name }
+        let projects = {}; // { id: name }
+        let activeConversationIndex = -1;
+        let activeListItem = null;
+        let currentSort = { by: 'alphabetical', direction: 'asc' };
+        let currentViewMode = 'category';
+        let isEditingTitle = false;
+        let originalTitleBeforeEdit = '';
+
+        const STOP_WORDS = new Set(['في','من','على','و','يا','هو','هي','أنا','انت','إلى','عن','تم','قد','أن','هذا','هذه','ذلك','مع','كل','يكون','كان','لا','ما','لو','بس','يعني','أو','اللي','ده','دي','فيه','جدا','طيب','تمام','إيه','زي','مش','اه','the','a','an','is','are','was','were','in','on','at','of','to','for','with','by','and','or','but','if','you','i','me','my','he','she','it','we','they','that','this','what','which','who','when','where','why','how','can','will','do','does','did','not','so','be','just','very','also','لكن','هل','كيف','متى','أين','لماذا','عندي','عندك','لدى']);
+        const USER_IDENTIFIERS = ['user', 'أنا', 'أنت'];
+        const categoryIcons = {"PROJECT_DRAGON":"🐉","AI_and_ML":"🧠","Programming":"💻","Cybersecurity":"🔒","Business_and_Startups":"💼","Hardware_and_OS":"🖥️","Design_and_Content":"🎨","Personal_Development":"✨","Philosophy_and_Life":"💡","Religion_and_Spirituality":"🕌","Personal_and_Supportive":"❤️","Miscellaneous":"❓","Empty_Chat":"👻","بدون تصنيف":"📁","Uncategorized":"📁",};
+        
+        // --- Initialization ---
+        initializeTheme();
+        bindEventListeners();
+        resetUIOnLaunch();
+        
+        function bindEventListeners() {
+            dom.fileInput.addEventListener('change', handleFileSelect);
+            dom.folderInput.addEventListener('change', handleFolderSelect);
+            dom.darkModeToggle.addEventListener('click', toggleDarkMode);
+            dom.toggleLeftSidebar.addEventListener('click', () => toggleSidebar(dom.sidebarLeft));
+            dom.toggleRightSidebar.addEventListener('click', () => toggleSidebar(dom.sidebarRight));
+            dom.searchInput.addEventListener('input', filterAndRenderConversationList);
+            dom.searchContentToggle.addEventListener('change', filterAndRenderConversationList);
+            dom.downloadButton.addEventListener('click', downloadConversations);
+            dom.sortBySelect.addEventListener('change', handleSortChange);
+            dom.sortDirectionBtn.addEventListener('click', handleSortDirectionChange);
+            dom.editTitleBtn.addEventListener('click', startTitleEdit);
+            dom.viewModeSelect.addEventListener('change', handleViewModeChange);
+            
+            // Category Modal
+            dom.currentCategoryDisplay.addEventListener('click', openCategoryEditModal);
+            dom.cancelCategoryEditBtn.addEventListener('click', closeCategoryEditModal);
+            dom.saveCategoryEditBtn.addEventListener('click', saveCategoryChange);
+            dom.unassignAllCategoriesBtn.addEventListener('click', () => unassignAll('category'));
+            dom.categoryEditModal.addEventListener('click', (e) => { if (e.target === dom.categoryEditModal) closeCategoryEditModal(); });
+
+            // Project Modal
+            dom.currentProjectDisplay.addEventListener('click', openProjectEditModal);
+            dom.cancelProjectEditBtn.addEventListener('click', closeProjectEditModal);
+            dom.saveProjectEditBtn.addEventListener('click', saveProjectChange);
+            dom.unassignAllProjectsBtn.addEventListener('click', () => unassignAll('project'));
+            dom.projectEditModal.addEventListener('click', (e) => { if (e.target === dom.projectEditModal) closeProjectEditModal(); });
+            
+            document.addEventListener('click', (event) => {
+                if (!dom.body.classList.contains('sidebar-open')) return;
+                const visibleSidebar = document.querySelector('.sidebar.visible');
+                if (visibleSidebar && !visibleSidebar.contains(event.target) && !event.target.closest('button[id^="toggle-"]')) {
+                    toggleSidebar(visibleSidebar, false);
+                }
+            });
+            updateSortDirectionIcon();
+        }
+        
+        // --- Data Transformation & Loading ---
+        function handleFileSelect(event) { const file = event.target.files[0]; if (!file) return; resetUIForLoad(); const reader = new FileReader(); reader.onload = (e) => detectAndProcessFileContent(e.target.result); reader.onerror = (err) => handleFileReadError(err); reader.readAsText(file); }
+        async function handleFolderSelect(event) { const files = event.target.files; if (!files || files.length === 0) return; resetUIForLoad(); showToast(`✨ جاري استدعاء ${files.length} ذاكرة من AI Studio...`); const promises = Array.from(files).map(file => { if (file.name.endsWith('.json') || !file.name.includes('.')) { return file.text().then(content => ({ name: file.name, content, lastModified: file.lastModified })); } return Promise.resolve(null); }); try { const fileContents = (await Promise.all(promises)).filter(Boolean); const transformedData = fileContents.map(file => { try { return transformAiStudioData(file.name, file.content, file.lastModified); } catch (e) { return null; }}).filter(Boolean); processAllData({ conversations: transformedData }); } catch(e) { handleFileReadError(e); } }
+        function transformChatGPTData(rawData) { return rawData.map(convoData => { const messages = []; const mapping = convoData.mapping; if (!mapping) return { title: convoData.title, messages: [], lastModified: null }; let rootNode = Object.values(mapping).find(node => node.parent === null); if (!rootNode) return { title: convoData.title, messages: [], lastModified: null }; let currentNodeId = rootNode.children.length > 0 ? rootNode.children[0] : null; while (currentNodeId) { const node = mapping[currentNodeId]; if (!node || !node.message) break; const role = node.message.author?.role; const contentParts = node.message.content?.parts; if ((role === 'user' || role === 'assistant') && contentParts && contentParts.join('').trim() !== '') { messages.push({ author: role === 'user' ? 'user' : 'ChatGPT', content: contentParts.join('\n') }); } currentNodeId = node.children.length > 0 ? node.children[0] : null; } return { title: convoData.title, messages: messages, lastModified: null }; }); }
+        function transformDeepSeekData(rawData) { return rawData.map((convo, index) => { const newConvo = { title: convo.title || `إشارة DeepSeek #${index + 1}`, messages: [], lastModified: null }; const mapping = convo.mapping; if (!mapping || !mapping.root || !mapping.root.children) return newConvo; let currentNodeId = mapping.root.children[0]; let isUserTurn = true; while (currentNodeId) { const messageNode = mapping[currentNodeId]; if (messageNode && messageNode.message && typeof messageNode.message.content === 'string') { newConvo.messages.push({ author: isUserTurn ? 'user' : 'DeepSeek', content: messageNode.message.content }); isUserTurn = !isUserTurn; } currentNodeId = messageNode && messageNode.children.length > 0 ? messageNode.children[0] : null; } return newConvo; }); }
+        function transformAiStudioData(fileName, content, lastModified = null) { const data = JSON.parse(content); if (!data.chunkedPrompt || !Array.isArray(data.chunkedPrompt.chunks)) return null; const messages = data.chunkedPrompt.chunks.filter(chunk => chunk.role && chunk.text && !chunk.isThought).map(chunk => ({ author: chunk.role === 'user' ? 'user' : 'AI Studio', content: chunk.text })); return { title: fileName.replace('.json', ''), messages: messages, lastModified: lastModified }; }
+
+        function detectAndProcessFileContent(content) {
+            try {
+                const data = JSON.parse(content);
+                if (data.schemaVersion >= 3 && data.projects && data.categories && data.conversations) { showToast("📜 تم التعرف على سجلات الأرشيف (V3)..."); processAllData(data); return; }
+                if (data.schemaVersion === 2 && data.projects && data.conversations) { showToast("📜 تم التعرف على سجلات الأرشيف (V2)..."); processAllData(data); return; }
+                let conversationsData;
+                if (!Array.isArray(data) || data.length === 0) { throw new Error("الملف لا يحتوي على مصفوفة محادثات صالحة."); }
+                if (data[0].mapping && data[0].mapping.root) { showToast("🧬 تم التعرف على إشارة DeepSeek..."); conversationsData = transformDeepSeekData(data); } 
+                else if (data[0].mapping) { showToast("🤖 تم التعرف على إشارة ChatGPT..."); conversationsData = transformChatGPTData(data); } 
+                else if (data[0].messages) { showToast("📜 تم التعرف على سجلات الأرشيف (V1)..."); conversationsData = data; }
+                else { throw new Error("بنية ملف JSON غير معروفة."); }
+                processAllData({ conversations: conversationsData });
+            } catch (e) {
+                try {
+                    const singleConvo = transformAiStudioData("Imported File", content, Date.now());
+                    if (singleConvo) { showToast("✨ تم التعرف على إشارة AI Studio..."); processAllData({ conversations: [singleConvo] }); } 
+                    else { throw new Error("فشل تحليل الملف."); }
+                } catch (finalError) { handleFileReadError(finalError); }
+            }
+        }
+
+        // --- Data Migration & Processing ---
+        function processAllData({ conversations, projects: loadedProjects = {}, categories: loadedCategories = {} }) {
+            projects = loadedProjects;
+            categories = loadedCategories;
+            allConversations = conversations.map(convo => {
+                const newConvo = { ...convo, categoryIds: convo.categoryIds || [], projectIds: convo.projectIds || [], lastModified: convo.lastModified || null };
+                if (convo.category && !convo.categoryIds?.length) { const catName = convo.category; let catId = Object.keys(categories).find(id => categories[id] === catName); if (!catId) { catId = `cat_${Date.now()}_${Math.random()}`; categories[catId] = catName; } newConvo.categoryIds.push(catId); }
+                if (convo.projectId && !convo.projectIds?.length) { newConvo.projectIds.push(convo.projectId); if (!projects[convo.projectId]) projects[convo.projectId] = `مشروع ${convo.projectId.slice(-4)}`; }
+                delete newConvo.category; delete newConvo.projectId;
+                return newConvo;
+            });
+            
+            requestAnimationFrame(() => {
+                if (allConversations.length > 0) {
+                    filterAndRenderConversationList();
+                    dom.initialView.style.display = 'none';
+                    dom.chatHeader.style.display = 'flex';
+                    const firstItem = dom.conversationListContainer.querySelector('li');
+                    if (firstItem) firstItem.click();
+                    showToast(`✅ تم استدعاء ${allConversations.length} ذاكرة بنجاح.`, true);
+                } else { handleFileReadError(new Error("لم يتم العثور على محادثات صالحة.")); }
+            });
+        }
+        
+        // --- List Rendering & Filtering ---
+        function handleViewModeChange(e) { currentViewMode = e.target.value; filterAndRenderConversationList(); }
+        function handleSortChange(e) { currentSort.by = e.target.value; currentSort.direction = (currentSort.by === 'date' || currentSort.by === 'size') ? 'desc' : 'asc'; updateSortDirectionIcon(); filterAndRenderConversationList(); }
+        function handleSortDirectionChange() { currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc'; updateSortDirectionIcon(); filterAndRenderConversationList(); }
+        function updateSortDirectionIcon() { const icon = dom.sortDirectionBtn.querySelector('i'); const isAsc = currentSort.direction === 'asc'; let newIconClass = ''; switch (currentSort.by) { case 'alphabetical': newIconClass = isAsc ? 'fa-arrow-down-a-z' : 'fa-arrow-up-z-a'; break; case 'size': newIconClass = isAsc ? 'fa-arrow-down-1-9' : 'fa-arrow-up-9-1'; break; case 'date': newIconClass = isAsc ? 'fa-arrow-down-short-wide' : 'fa-arrow-up-wide-short'; break; } icon.className = `fa-solid ${newIconClass}`; dom.sortDirectionBtn.title = isAsc ? 'ترتيب تصاعدي' : 'ترتيب تنازلي'; }
+
+        function filterAndRenderConversationList() {
+            dom.conversationListContainer.innerHTML = '';
+            if (allConversations.length === 0) return;
+            const searchTerm = dom.searchInput.value.toLowerCase().trim();
+            const searchInContent = dom.searchContentToggle.checked;
+            let filteredConversations = (searchTerm === '' ? allConversations : allConversations.filter(convo => { const titleMatch = (convo.title || "").toLowerCase().includes(searchTerm); if (titleMatch) return true; if (searchInContent) return (convo.messages || []).some(msg => (msg.content || "").toLowerCase().includes(searchTerm)); return false; })).map((convo, index) => ({...convo, originalIndex: allConversations.indexOf(convo)}));
+            filteredConversations.sort((a, b) => { const dir = currentSort.direction === 'asc' ? 1 : -1; switch (currentSort.by) { case 'date': const dateA = a.lastModified; const dateB = b.lastModified; if (!dateA && dateB) return 1; if (dateA && !dateB) return -1; if (!dateA && !dateB) return 0; return (dateB - dateA) * dir; case 'size': return (b.messages.length - a.messages.length) * dir; default: return (a.title || '').localeCompare(b.title || '') * dir; } });
+            const grouped = {};
+            const sourceMap = currentViewMode === 'project' ? projects : categories;
+            const idField = currentViewMode === 'project' ? 'projectIds' : 'categoryIds';
+            const unassignedKey = currentViewMode === 'project' ? 'unassigned_proj' : 'unassigned_cat';
+            const unassignedName = currentViewMode === 'project' ? "محادثات حرة 🕊️" : "بدون تصنيف 📁";
+            filteredConversations.forEach(convo => { const ids = convo[idField]; if (ids && ids.length > 0) { ids.forEach(id => { if (!grouped[id]) grouped[id] = []; grouped[id].push(convo); }); } else { if (!grouped[unassignedKey]) grouped[unassignedKey] = []; grouped[unassignedKey].push(convo); } });
+            const sortedGroupKeys = Object.keys(grouped).sort((a,b) => { if (a === unassignedKey) return 1; if (b === unassignedKey) return -1; return (sourceMap[a] || '').localeCompare(sourceMap[b] || ''); });
+            const fragment = document.createDocumentFragment();
+            sortedGroupKeys.forEach(key => { const groupName = key === unassignedKey ? unassignedName : sourceMap[key]; let icon = '🔖'; if (currentViewMode === 'project') icon = key === unassignedKey ? '🕊️' : '🏗️'; else icon = key === unassignedKey ? '📁' : categoryIcons[groupName.replace(/\s/g, '_')] || '🔖'; renderGroup(fragment, grouped[key], groupName, icon); });
+            dom.conversationListContainer.appendChild(fragment);
+            dom.conversationListContainer.querySelectorAll('.conversation-group:not(.collapsed)').forEach(group => { group.style.maxHeight = `${group.scrollHeight}px`; });
+            if (activeConversationIndex !== -1) { const activeItems = dom.conversationListContainer.querySelectorAll(`li[data-index="${activeConversationIndex}"]`); activeItems.forEach(item => { item.classList.add('active'); activeListItem = item; }); }
+        }
+
+        function renderGroup(fragment, convos, groupName, icon) {
+            const header = document.createElement('div'); header.className = 'category-header'; header.innerHTML = `<div class="category-title"><span>${icon}</span><span>${groupName}</span></div><div class="category-info"><span class="category-count">(${convos.length})</span><span class="category-toggle-icon"><i class="fas fa-chevron-down"></i></span></div>`;
+            const ul = document.createElement('ul'); ul.className = 'conversation-group';
+            convos.forEach(({ title, originalIndex }) => {
+                const li = document.createElement('li'); li.textContent = title || `محادثة غامضة #${originalIndex + 1}`; li.dataset.index = originalIndex;
+                li.addEventListener('click', (e) => { e.stopPropagation(); document.querySelectorAll('#conversation-list-container li.active').forEach(i => i.classList.remove('active')); document.querySelectorAll(`#conversation-list-container li[data-index="${originalIndex}"]`).forEach(i => i.classList.add('active')); activeListItem = li; displayConversation(originalIndex); if (window.innerWidth <= 992) toggleSidebar(dom.sidebarLeft, false); });
+                ul.appendChild(li);
+            });
+            header.addEventListener('click', () => { const listToToggle = header.nextElementSibling; header.classList.toggle('collapsed'); listToToggle.classList.toggle('collapsed'); listToToggle.style.maxHeight = listToToggle.classList.contains('collapsed') ? '0px' : `${listToToggle.scrollHeight}px`; });
+            fragment.appendChild(header); fragment.appendChild(ul);
+        }
+        
+        // --- Main View Display ---
+        function displayConversation(index) {
+            if (index < 0 || index >= allConversations.length) return;
+            cancelActiveTitleEdit();
+            activeConversationIndex = index;
+            const conversation = allConversations[index];
+            dom.initialView.style.display = 'none';
+            dom.chatHeader.style.display = 'flex';
+            dom.conversationTitleDisplay.textContent = conversation.title;
+            updateTagDisplay('category', conversation.categoryIds, dom.currentCategoryDisplay, categories);
+            updateTagDisplay('project', conversation.projectIds, dom.currentProjectDisplay, projects);
+            const firstTag = (conversation.projectIds && projects[conversation.projectIds[0]]) || (conversation.categoryIds && categories[conversation.categoryIds[0]]) || 'محادثة';
+            dom.breadcrumbs.innerHTML = `<span class="breadcrumb-main"><i class="fa-solid fa-dragon"></i> مخطوطة النار</span> <i class="fa-solid fa-angle-right"></i> <span class="breadcrumb-category">${firstTag}</span>`;
+            dom.messageContainer.innerHTML = '';
+            const fragment = document.createDocumentFragment();
+            if (conversation.messages && conversation.messages.length > 0) { conversation.messages.forEach(msg => { if(msg && msg.content) fragment.appendChild(createMessageElement(msg)); }); } else { const p = document.createElement('p'); p.textContent = 'هذه الذاكرة فارغة... سكون تام.'; p.style.textAlign = 'center'; fragment.appendChild(p); }
+            dom.messageContainer.appendChild(fragment);
+            dom.messageContainer.scrollTop = 0;
+            addCodeCopyButtons();
+            analyzeAndDisplayMetadata(conversation);
+        }
+
+        function updateTagDisplay(type, ids, container, sourceMap) {
+            container.innerHTML = '';
+            (ids || []).forEach(id => { const badge = document.createElement('span'); badge.className = `header-tag-badge ${type}`; badge.textContent = sourceMap[id] || 'Unknown'; container.appendChild(badge); });
+            const addBtn = document.createElement('span'); addBtn.className = 'header-tag-badge add-tag-btn'; addBtn.innerHTML = `<i class="fa-solid fa-plus"></i>`; container.appendChild(addBtn);
+        }
+        
+        function createMessageElement(msg) { const isUser = USER_IDENTIFIERS.includes(msg.author?.toLowerCase()); const wrapper = document.createElement('div'); wrapper.className = `message ${isUser ? 'user-message' : 'ai-message'}`; const content = document.createElement('div'); content.className = 'message-content'; content.innerHTML = DOMPurify.sanitize(marked.parse(msg.content)); wrapper.appendChild(content); return wrapper; }
+        function analyzeAndDisplayMetadata(conversation) { const messages = conversation.messages || []; const fullText = messages.map(m => m.content).join(' '); const words = fullText.split(/\s+/).filter(Boolean); dom.messageCountDisplay.textContent = messages.length; dom.wordCountDisplay.textContent = words.length; const freqs = new Map(); words.map(w => w.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"")).forEach(w => { if (w && !STOP_WORDS.has(w)) freqs.set(w, (freqs.get(w) || 0) + 1); }); const topWords = Array.from(freqs.entries()).sort((a, b) => b[1] - a[1]).slice(0, 10); dom.topWordsList.innerHTML = ''; topWords.forEach(([word, count]) => { const li = document.createElement('li'); li.textContent = `${word} (${count})`; dom.topWordsList.appendChild(li); }); }
+        function addCodeCopyButtons() { dom.messageContainer.querySelectorAll('pre').forEach(pre => { if (pre.querySelector('.code-copy-button')) return; const btn = document.createElement('button'); btn.className = 'code-copy-button'; btn.innerHTML = '<i class="fa-solid fa-copy"></i>'; btn.addEventListener('click', () => { navigator.clipboard.writeText(pre.querySelector('code').innerText).then(() => { btn.classList.add('copied'); btn.innerHTML = '<i class="fa-solid fa-check"></i>'; setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = '<i class="fa-solid fa-copy"></i>'; }, 2000); }); }); pre.appendChild(btn); }); }
+            
+        // --- Title Editing ---
+        function startTitleEdit() { if (isEditingTitle || activeConversationIndex < 0) return; isEditingTitle = true; originalTitleBeforeEdit = allConversations[activeConversationIndex].title; dom.conversationTitleDisplay.style.display = 'none'; dom.editTitleBtn.style.display = 'none'; const input = document.createElement('input'); input.type = 'text'; input.className = 'title-edit-input'; input.id = 'title-edit-input-dynamic'; input.value = originalTitleBeforeEdit; dom.titleGroup.insertAdjacentElement('afterbegin', input); input.focus(); input.select(); input.addEventListener('blur', endTitleEdit); input.addEventListener('keydown', handleTitleEditKeydown); }
+        function handleTitleEditKeydown(event) { if (event.key === 'Enter') { event.target.blur(); } else if (event.key === 'Escape') { event.target.value = originalTitleBeforeEdit; event.target.blur(); } }
+        function endTitleEdit(event) { if (!isEditingTitle) return; const input = document.getElementById('title-edit-input-dynamic'); if (!input) return; const newTitle = input.value.trim(); input.remove(); dom.conversationTitleDisplay.style.display = 'block'; dom.editTitleBtn.style.display = 'block'; isEditingTitle = false; if (newTitle && newTitle !== originalTitleBeforeEdit) { allConversations[activeConversationIndex].title = newTitle; dom.conversationTitleDisplay.textContent = newTitle; const listItems = dom.conversationListContainer.querySelectorAll(`li[data-index="${activeConversationIndex}"]`); if (listItems) { listItems.forEach(li => li.textContent = newTitle); } showToast('🎉 تم تحديث العنوان بنجاح!'); } else { dom.conversationTitleDisplay.textContent = originalTitleBeforeEdit; } }
+        function cancelActiveTitleEdit() { if (!isEditingTitle) return; const input = document.getElementById('title-edit-input-dynamic'); if (input) { input.value = originalTitleBeforeEdit; input.blur(); } }
+
+        // --- Multi-Tag Modal Logic ---
+        function openCategoryEditModal() { openTagModal('category'); }
+        function closeCategoryEditModal() { dom.categoryEditModal.classList.remove('visible'); }
+        function saveCategoryChange() { saveTagChange('category'); }
+        function openProjectEditModal() { openTagModal('project'); }
+        function closeProjectEditModal() { dom.projectEditModal.classList.remove('visible'); }
+        function saveProjectChange() { saveTagChange('project'); }
+        
+        function openTagModal(type) {
+            if (activeConversationIndex === -1) return;
+            const convo = allConversations[activeConversationIndex];
+            const { modal, listContainer, input } = getModalDOMElements(type);
+            const sourceMap = type === 'category' ? categories : projects;
+            const ids = type === 'category' ? convo.categoryIds : convo.projectIds;
+            input.value = '';
+            listContainer.innerHTML = '';
+            Object.entries(sourceMap).sort(([,a],[,b]) => a.localeCompare(b)).forEach(([id, name]) => { const div = document.createElement('div'); div.textContent = name; div.dataset.id = id; if ((ids || []).includes(id)) div.classList.add('selected'); div.addEventListener('click', () => div.classList.toggle('selected')); listContainer.appendChild(div); });
+            modal.classList.add('visible');
+        }
+
+        function saveTagChange(type) {
+            if (activeConversationIndex === -1) return;
+            const { listContainer, input } = getModalDOMElements(type);
+            const sourceMap = type === 'category' ? categories : projects;
+            const idField = type === 'category' ? 'categoryIds' : 'projectIds';
+            let newIds = Array.from(listContainer.querySelectorAll('.selected')).map(div => div.dataset.id);
+            const newTagName = input.value.trim();
+            if (newTagName) {
+                let existingId = Object.keys(sourceMap).find(id => sourceMap[id].toLowerCase() === newTagName.toLowerCase());
+                if (existingId) { if (!newIds.includes(existingId)) newIds.push(existingId); }
+                else { const newId = `${type.slice(0,3)}_${Date.now()}`; sourceMap[newId] = newTagName; newIds.push(newId); }
+            }
+            allConversations[activeConversationIndex][idField] = newIds;
+            filterAndRenderConversationList();
+            displayConversation(activeConversationIndex);
+            type === 'category' ? closeCategoryEditModal() : closeProjectEditModal();
+            showToast(`✅ تم تحديث ${type === 'category' ? 'التصنيفات' : 'المشاريع'} بنجاح!`);
+        }
+        
+        function unassignAll(type) {
+            if (activeConversationIndex === -1) return;
+            const idField = type === 'category' ? 'categoryIds' : 'projectIds';
+            allConversations[activeConversationIndex][idField] = [];
+            filterAndRenderConversationList();
+            displayConversation(activeConversationIndex);
+            type === 'category' ? closeCategoryEditModal() : closeProjectEditModal();
+            showToast(`🗑️ تمت إزالة كل ${type === 'category' ? 'التصنيفات' : 'المشاريع'}.`);
+        }
+
+        function getModalDOMElements(type) { return type === 'category' ? { modal: dom.categoryEditModal, listContainer: dom.modalCategoryList, input: dom.modalCategoryInput } : { modal: dom.projectEditModal, listContainer: dom.modalProjectList, input: dom.modalProjectInput }; }
+
+        // --- UI Helpers & Download ---
+        function downloadConversations() {
+            if (allConversations.length === 0) { showToast('⚠️ لا توجد ذكريات لحفظها.', false); return; }
+            const dataToSave = { schemaVersion: 3, categories: categories, projects: projects, conversations: allConversations };
+            const json = JSON.stringify(dataToSave, null, 2); 
+            const blob = new Blob([json], { type: 'application/json' }); 
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'Codex_Ignis_Export_V3.json'; a.click(); URL.revokeObjectURL(url);
+            showToast('📥 تم ختم السجلات بنجاح!');
+        }
+
+        function resetUIForLoad() {
+            dom.messageContainer.innerHTML = '';
+            dom.chatHeader.style.display = 'none';
+            dom.initialView.style.display = 'none';
+            cancelActiveTitleEdit();
+            activeConversationIndex = -1; activeListItem = null;
+            resetAnalysisPane();
+        }
+        
+        function resetUIOnLaunch() {
+            activeConversationIndex = -1; 
+            activeListItem = null;
+            resetAnalysisPane();
+            dom.chatHeader.style.display = 'none';
+            dom.initialView.style.display = 'flex';
+            const messages = dom.messageContainer.querySelectorAll('.message');
+            messages.forEach(msg => msg.remove());
+            dom.breadcrumbs.innerHTML = `<span class="breadcrumb-main"><i class="fa-solid fa-dragon"></i> مخطوطة النار</span>`;
+        }
+        
+        function resetAnalysisPane() { dom.messageCountDisplay.textContent = '0'; dom.wordCountDisplay.textContent = '0'; dom.topWordsList.innerHTML = ''; }
+        function toggleSidebar(sidebar, forceState) { const shouldBeVisible = forceState === undefined ? !sidebar.classList.contains('visible') : forceState; if (shouldBeVisible && window.innerWidth <= 992) { if (sidebar === dom.sidebarLeft && dom.sidebarRight.classList.contains('visible')) toggleSidebar(dom.sidebarRight, false); if (sidebar === dom.sidebarRight && dom.sidebarLeft.classList.contains('visible')) toggleSidebar(dom.sidebarLeft, false); } sidebar.classList.toggle('visible', shouldBeVisible); const anySidebarVisible = dom.sidebarLeft.classList.contains('visible') || dom.sidebarRight.classList.contains('visible'); dom.body.classList.toggle('sidebar-open', anySidebarVisible); }
+        
+        // --- Theme Management ---
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            setTheme(savedTheme);
+        }
+
+        function toggleDarkMode() {
+            const isCurrentlyLight = dom.body.classList.contains('light-mode');
+            setTheme(isCurrentlyLight ? 'dark' : 'light');
+        }
+
+        function setTheme(theme) {
+            const isLight = theme === 'light';
+            dom.body.classList.toggle('light-mode', isLight);
+            dom.body.classList.toggle('dark-mode', !isLight);
+            dom.darkModeToggle.innerHTML = isLight ? '<i class="fas fa-moon"></i>' : '<i class="fas fa-sun"></i>';
+            dom.darkModeToggle.title = isLight ? 'الوضع المظلم' : 'الوضع الفاتح';
+            localStorage.setItem('theme', theme);
+        }
+        
+        // --- Notifications ---
+        let toastTimeout;
+        function showToast(message, isSuccess = true) { clearTimeout(toastTimeout); dom.toastMessage.textContent = message; dom.toastIcon.innerHTML = isSuccess ? '✅' : '⚠️'; dom.notificationToast.classList.add('show'); toastTimeout = setTimeout(() => dom.notificationToast.classList.remove('show'), 3500); }
+        function handleFileReadError(e) { showToast(`خطأ فادح: ${e.message}`, false); resetUIOnLaunch(); }
+    });
+</script>
+</body>
+</html>
